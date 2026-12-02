@@ -22,6 +22,9 @@ book:
       chapters:
         - chapters/02-special-functions/heaviside.qmd
         - chapters/02-special-functions/dirac-delta.qmd
+    - part: "Ряд Фурье"
+      chapters:
+        - chapters/03-fourier/fourier-convergence-gibbs.qmd
     - part: "Практика"
       chapters:
         - notebooks/00-template.qmd
