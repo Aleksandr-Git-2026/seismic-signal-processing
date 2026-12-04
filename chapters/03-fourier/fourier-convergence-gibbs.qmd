@@ -11,7 +11,7 @@ s_N(t)=\frac{a_0}{2}+\sum_{n=1}^{N}
 \left(a_n\cos(n\omega_0t)+b_n\sin(n\omega_0t)\right),
 $$
 
-где $n$ — номер гармоники, $a_n$ и $b_n$ — коэффициенты ряда Фурье, а $a_0/2$ — среднее значение сигнала за период. Коэффициенты вычисляются по формулам [@bracewell2000]:
+где $n$ — номер гармоники, $a_n$ и $b_n$ — коэффициенты ряда Фурье, а $a_0/2$ — среднее значение сигнала за период. Коэффициенты вычисляются по формулам [@tolstov1960, с. 51], где в обозначениях Г. П. Толстова $2l=T$:
 
 $$
 \begin{aligned}
@@ -102,16 +102,27 @@ t = np.linspace(-T / 2, T / 2, 8001)
 s = piecewise_from_jumps(t, [-T / 4, T / 4], [0, 1, 0])
 orders = (1, 5, 20, 100)
 
-fig, axes = plt.subplots(2, 2, figsize=(6, 4.8), sharex=True, sharey=True)
-for ax, N in zip(axes.flat, orders):
-    ax.plot(t, s, color="black", lw=1.1, ls="--", label="исходный сигнал")
-    ax.plot(t, rectangular_fourier_sum(t, N, T), lw=1.1, label=f"N = {N}")
-    ax.set_xlabel("время, с")
-    ax.set_ylabel("амплитуда, отн. ед.")
-    ax.grid(alpha=0.3)
-    ax.legend(fontsize=8, loc="lower center")
+def format_signal_axes(ax, time):
+    ax.set_xlim(time[0], time[-1])
+    ax.set_yticks(np.arange(-0.25, 1.26, 0.25))
     ax.set_ylim(-0.25, 1.25)
-fig.tight_layout()
+    ax.set_xlabel("Время, с")
+    ax.set_ylabel("Амплитуда, у.е.")
+    ax.grid(alpha=0.3)
+
+
+fig, axes = plt.subplots(2, 2, figsize=(7.5, 5.2), sharex=True, sharey=True)
+
+for ax, N in zip(axes.flat, orders):
+    ax.plot(t, s, color="black", lw=1.1, ls="--", label="Исходный сигнал")
+    ax.plot(t, rectangular_fourier_sum(t, N, T), lw=1.1, label="Частичная сумма")
+    ax.set_title(f"N = {N}")
+    format_signal_axes(ax, t)
+    ax.label_outer()
+
+handles, labels = axes[0, 0].get_legend_handles_labels()
+fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False)
+fig.tight_layout(rect=(0, 0.07, 1, 1))
 plt.show()
 ```
 
@@ -128,15 +139,20 @@ plt.show()
 
 t_zoom = np.linspace(0.8, 1.2, 4001)
 s_zoom = piecewise_from_jumps(t_zoom, [T / 4], [1, 0])
-fig, ax = plt.subplots(figsize=(6, 2.6))
-ax.plot(t_zoom, s_zoom, color="black", lw=1.1, ls="--", label="исходный")
-ax.plot(t_zoom, rectangular_fourier_sum(t_zoom, 20, T), lw=1.1, label="N = 20")
-ax.plot(t_zoom, rectangular_fourier_sum(t_zoom, 100, T), lw=1.1, ls="-.",
-        label="N = 100")
-ax.axhline(1.08949, color="gray", ls=":", lw=1, label="предел максимума")
-ax.set_xlabel("время, с")
-ax.set_ylabel("амплитуда, отн. ед.")
-ax.grid(alpha=0.3)
+
+fig, ax = plt.subplots(figsize=(7.5, 3.2))
+
+ax.plot(t_zoom, s_zoom, color="black", lw=1.1, ls="--",
+        label="Исходный сигнал")
+ax.plot(t_zoom, rectangular_fourier_sum(t_zoom, 20, T),
+        lw=1.1, label="N = 20")
+ax.plot(t_zoom, rectangular_fourier_sum(t_zoom, 100, T),
+        lw=1.1, ls="-.", label="N = 100")
+ax.axhline(1.08949, color="gray", ls=":", lw=1,
+           label="Предел максимума")
+
+format_signal_axes(ax, t_zoom)
+
 ax.legend(fontsize=8, loc="center right")
 fig.tight_layout()
 plt.show()
@@ -188,14 +204,22 @@ numeric_error = [
     for N in N_values
 ]
 
-fig, ax = plt.subplots(figsize=(6, 2.6))
-ax.plot(N_values, exact_error, lw=1.2, label="аналитически")
-ax.plot(N_values[::5], np.asarray(numeric_error)[::5], "o", ms=3,
-        label="численно")
-ax.set_xlabel("номер последней гармоники N")
-ax.set_ylabel("средний квадрат ошибки, (отн. ед.)²")
+fig, ax = plt.subplots(figsize=(7.5, 3.2))
+
+ax.plot(N_values, exact_error, lw=1.2, label="Аналитически")
+ax.plot(N_values[::5], np.asarray(numeric_error)[::5],
+        "o", ms=3, label="Численно")
+
+ax.set_xlim(N_values[0], N_values[-1])
+ax.set_xticks([1, 20, 40, 60, 80, 100])
+ax.set_ylim(0, 0.05)
+ax.set_yticks(np.linspace(0, 0.05, 6))
+
+ax.set_xlabel("Номер последней гармоники N")
+ax.set_ylabel("Средний квадрат ошибки, (у.е.)²")
 ax.grid(alpha=0.3)
 ax.legend(fontsize=8)
+
 fig.tight_layout()
 plt.show()
 ```
