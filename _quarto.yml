@@ -15,7 +15,7 @@ book:
     - part: "Математический язык обработки сигналов"
       chapters:
         - chapters/01-math-language/sequences-vectors.qmd
-        - chapters/01-math-language/convolution.qmd
+        - chapters/01-math-language/discrete-convolution.qmd
         - chapters/01-math-language/special-sequences.qmd
     - part: "Специальные функции"
       chapters:
