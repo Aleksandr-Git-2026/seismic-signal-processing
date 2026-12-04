@@ -477,7 +477,7 @@ $$
 
 Оценку $I_\varepsilon-f(t_0)=\frac{f''(t_0)}{24}\varepsilon^2+O(\varepsilon^4)$
 можно проверить численно: для $f(t)=\cos t$ и $t_0=0{,}7$ интеграл считается
-функцией `rect_delta` на сетке средних точек по носителю импульса. При делении
+функцией `sifting_integral` на сетке средних точек по носителю импульса. При делении
 $\varepsilon$ пополам ошибка падает вчетверо, а её отношение к $\varepsilon^2$
 выходит на константу $f''(t_0)/24=-\cos(t_0)/24\approx-0{,}0319$
 (@tbl-delta-convergence).
@@ -487,23 +487,21 @@ $\varepsilon$ пополам ошибка падает вчетверо, а её
 #| tbl-cap: "Ошибка фильтрующего свойства при уменьшении ε вдвое"
 from IPython.display import Markdown
 
-from seisdsp.special import rect_delta
+from seisdsp.special import sifting_integral
 
 t0 = 0.7
 rows = ["| ε | ошибка | ошибка / ε² |", "|---|---:|---:|"]
 for k in range(1, 7):
     eps = 2.0 ** -k
-    h = eps / 2000
-    t = t0 - eps / 2 + h / 2 + np.arange(2000) * h
-    err = float(np.sum(np.cos(t) * rect_delta(t - t0, eps)) * h - np.cos(t0))
+    err = sifting_integral(np.cos, t0, eps, n=2000) - np.cos(t0)
     rows.append(f"| $2^{{-{k}}}$ | {err:.2e} | {err / eps**2:.4f} |")
 Markdown("\n".join(rows))
 ```
 
 Наклон два на логарифмических осях — это и есть квадратичная скорость
 сходимости (@fig-delta-order). Проверка с фиксированным $\varepsilon$
-выполняется при каждой сборке в `check_delta_sifting` и видна в таблице
-проверок на главной странице.
+выполняется при каждой сборке в `check_delta_sifting` и видна
+в @tbl-verification.
 
 ```{python}
 #| label: fig-delta-order
@@ -512,9 +510,7 @@ Markdown("\n".join(rows))
 eps_grid = 2.0 ** -np.arange(1, 7)
 err_grid = []
 for eps in eps_grid:
-    h = eps / 2000
-    t = t0 - eps / 2 + h / 2 + np.arange(2000) * h
-    err_grid.append(abs(np.sum(np.cos(t) * rect_delta(t - t0, eps)) * h - np.cos(t0)))
+    err_grid.append(abs(sifting_integral(np.cos, t0, eps, n=2000) - np.cos(t0)))
 
 fig, ax = plt.subplots(figsize=(10, 4))
 ax.loglog(eps_grid, err_grid, "o-", lw=0.9, label="численная ошибка")
