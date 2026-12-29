@@ -33,6 +33,7 @@ book:
         - chapters/03-fourier/continuous-fourier-properties.qmd
         - chapters/04-fourier-transform/dtft.qmd
         - chapters/03-fourier/nyquist-aliasing.qmd
+        - chapters/04-fourier-transform/dft-matrix.qmd
     - part: "Практика"
       chapters:
         - notebooks/01-piecewise-constant.qmd
